@@ -328,3 +328,14 @@ class AssistantTests(TestCase):
             reply = self.ask(message='What about kicking?', scenario=scenario).get_json()['reply']
             self.assertIn('fourth and 3 at Opponent 8', reply)
             model.assert_not_called()
+
+    def test_sequential_gain_does_not_silently_rebase(self):
+        scenario = self.ask(message='If we gain 12 yards?').get_json()['scenario']
+        with patch('backend.decision_support.assistant.urlopen') as model:
+            for question in ['Then we gain 5 yards?', 'If we gain another 5 yards?', 'If we gain 5 yards on the next play?']:
+                data = self.ask(message=question, scenario=scenario).get_json()
+                self.assertIn('second simulated play', data['reply'])
+                self.assertEqual(data['scenario'], scenario)
+            replaced = self.ask(message='If we gain five yards instead?', scenario=scenario).get_json()
+            self.assertIn('fourth and 10 at Opponent 15', replaced['reply'])
+            model.assert_not_called()

@@ -246,6 +246,8 @@ def followup_answer(message, context, scenario_state=None, scenario_status=None)
         message = 'Why kick instead of going for it?'
         q = normalize(message)
     if re.search(r'\b(gain|gains|gained|gaining|lose|lost|losing|incomplete)\b', q):
+        if re.search(r'\b(next (?:play|snap)|then|another|after that)\b', q):
+            return dict(reply='Clarification needed: This sounds like a second simulated play. I currently calculate one outcome from the saved game. Say “gain five yards instead” to replace the hypothetical, or record the actual play in game controls before exploring the next snap. No game update was made.', plan=None)
         return None
     # Let the full parser handle a newly specified score scenario.
     if re.search(r'\b(hypothetically|suppose|what if|if we were|imagine)\b', q) and re.search(r'\b(down|trailing)\b', q):
