@@ -230,6 +230,9 @@ def render_selection(selection, context):
     for id in ids:
         call = available[id]
         paragraphs.append(f"{call['name']} ({call['type']}): {call['summary']} Read: {call['read']}")
+        fit = suggest_concepts(context['state'], {**context['preferences'], 'installed_call_ids': [id]})
+        if fit['suggestions']:
+            paragraphs.append('Why it fits: ' + ' '.join(fit['suggestions'][0]['reasons']) + ' These are template rules, not measured success rates.')
         low, high = call['distance_range']
         if not low <= context['state']['ydstogo'] <= high:
             paragraphs.append(f"Caution: Outside this template's preferred {low}–{high} yard distance band. Eligibility does not mean this is a suitable conversion choice.")

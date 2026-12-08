@@ -354,3 +354,10 @@ class AssistantTests(TestCase):
             self.assertIn('KC 7 – BUF 7', reply)
             self.assertIn('possession has ended', reply)
             model.assert_not_called()
+
+    def test_call_fit_explanations_come_from_scenario_rules(self):
+        scenario = self.ask(message='If we gain 12 yards?').get_json()['scenario']
+        reply = self.ask(message='Which plays fit that fourth down?', scenario=scenario).get_json()['reply']
+        self.assertIn('Why it fits:', reply)
+        self.assertIn('yard distance band', reply)
+        self.assertIn('not measured success rates', reply)
