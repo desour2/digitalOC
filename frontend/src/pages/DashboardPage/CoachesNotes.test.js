@@ -208,3 +208,13 @@ test('explicit reset removes hypothetical and chat context without saving game c
     expect(assistant.mock.calls[1]).toEqual(['Explain the saved situation', [], null]);
     expect(save).not.toHaveBeenCalled();
 });
+
+test('direct rules guidance is distinguished from provider failure', async () => {
+    const assistant = jest.fn().mockResolvedValue({reply: 'KC would lead by three.', plan: null, session_revision: 3,
+        configured_provider: 'gemini', provider: 'coaching_rules', provider_warning: null});
+    render(<CoachesNotes {...props} session={{...session, revision: 3}} onAssistant={assistant}/>);
+    fireEvent.change(screen.getByLabelText('Message the session assistant'), {target: {value: 'If the field goal is good, what is the score?'}});
+    fireEvent.click(screen.getByText('Send message'));
+    expect(await screen.findByText(/no language-model response was needed/)).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});

@@ -77,7 +77,7 @@ export default function CoachesNotes({session, calls, busy, onGenerate, onSave, 
                 throw new Error('The game session changed while the assistant was responding. Refresh and try again.');
             }
             setScenario(result.scenario || null);
-            setConversation([...conversation.slice(-12), {role: 'user', content: text}, {role: 'assistant', content: result.reply, situation: result.situation_brief, provider: result.provider, analysis: result.analysis, providerWarning: result.provider_warning, coverageContext: result.coverage_context, discussion: result.discussion_scenario}]);
+            setConversation([...conversation.slice(-12), {role: 'user', content: text}, {role: 'assistant', content: result.reply, situation: result.situation_brief, provider: result.provider, model: result.model, configuredProvider: result.configured_provider, analysis: result.analysis, providerWarning: result.provider_warning, coverageContext: result.coverage_context, discussion: result.discussion_scenario}]);
             if (result.plan) {
                 if (draft) {
                     setAssistantError('The assistant created another proposal, but it was not applied because your current edits are unsaved. Save or discard them before asking for another plan.');
@@ -121,6 +121,8 @@ export default function CoachesNotes({session, calls, busy, onGenerate, onSave, 
             <div className="oc-assistant-messages" aria-live="polite">
                 {!conversation.length && <p className="oc-inline-help">Conversation is temporary and is not saved to the game session. Try asking about the current situation or requesting a draft game plan.</p>}
                 {conversation.map((entry, index) => <article className={`oc-assistant-message ${entry.role}`} key={index}><strong>{entry.role === 'user' ? 'You' : entry.provider === 'gemini' ? 'Gemini coaching assistant' : entry.provider === 'coaching_rules' ? 'Coaching rules · saved facts and playbook' : 'Playbook guidance · checked against saved situation'}</strong>
+                    {entry.role === 'assistant' && entry.provider === 'coaching_rules' && !entry.providerWarning && <p className="oc-inline-help">Answered directly by game rules and playbook checks; no language-model response was needed.</p>}
+                    {entry.role === 'assistant' && entry.provider === 'gemini' && entry.model && <p className="oc-inline-help">Response model: {entry.model}. This describes this response, not ongoing service availability.</p>}
                     {entry.providerWarning && <p role="alert" className="oc-status-panel">Gemini analysis unavailable: {entry.providerWarning} Showing backend guidance only.</p>}
                     {entry.situation && <div className="oc-response-context"><strong>Saved situation at response</strong><span>{entry.situation.score} · {entry.situation.clock} · {entry.situation.down_distance} · {entry.situation.field_position}</span><span>Timeouts: {entry.situation.timeouts} · Objective: {entry.situation.objective}</span></div>}
                     {entry.discussion && <div className="oc-response-context"><strong>Hypothetical · saved game unchanged</strong><span>{entry.discussion.situation.down_distance} · {entry.discussion.situation.field_position} · {entry.discussion.situation.clock}</span></div>}
