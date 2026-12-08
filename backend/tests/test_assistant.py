@@ -373,3 +373,30 @@ class AssistantTests(TestCase):
             self.assertIn('No calls are installed', reply)
             self.assertIn('no constraints were relaxed', reply)
             model.assert_not_called()
+
+    def test_conversation_sequences_across_field_positions_and_downs(self):
+        cases = [
+            (3, 15, 20, 12, 4, 3, 8),
+            (2, 10, 30, 5, 3, 5, 25),
+            (1, 10, 75, 15, 1, 10, 60),
+            (3, 2, 2, 0, 4, 2, 2),
+        ]
+        with patch('backend.decision_support.assistant.urlopen') as model:
+            for down, distance, field, gain, next_down, next_distance, next_field in cases:
+                with self.subTest(down=down, distance=distance, field=field):
+                    state = {**self.session['state'], 'down': down, 'ydstogo': distance, 'yardline_100': field}
+                    self.session = self.client.post('/api/sessions', json={'state': state}).get_json()
+                    self.url = f"/api/sessions/{self.session['id']}/assistant"
+                    result = self.ask(message=f'If we gain {gain} yards?').get_json()
+                    scenario = result['scenario']
+                    brief = result['discussion_scenario']['situation']
+                    self.assertIn(f'Down {next_down}', brief['down_distance'])
+                    self.assertIn(f'{next_distance} yards', brief['down_distance'])
+                    expected_field = f'Own {100-next_field}' if next_field > 50 else f'Opponent {next_field}'
+                    self.assertEqual(brief['field_position'], expected_field)
+                    for question in ['What about that option?', 'What about kicking?', 'Which plays fit that situation?', 'Did you change the saved game?']:
+                        response = self.ask(message=question, scenario=scenario)
+                        self.assertEqual(response.status_code, 200)
+                        self.assertEqual(response.get_json()['scenario'], scenario)
+                        self.assertEqual(self.client.get(f"/api/sessions/{self.session['id']}").get_json(), self.session)
+            model.assert_not_called()
