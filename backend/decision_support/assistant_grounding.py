@@ -55,11 +55,20 @@ def requested_count(question, noun, default):
     return min(15, max(1, number(match[1]))) if match else default
 
 
+def empty_call_answer(context):
+    fit = suggest_concepts(context['state'], context['preferences'])
+    installed = set(context['preferences']['installed_call_ids'])
+    reasons = sorted({reason for row in fit['excluded'] if row['call_id'] in installed for reason in row['reasons']})
+    detail = (' '.join(reasons) or 'No installed calls are available in this response context.') if installed else 'No calls are installed in your available playbook.'
+    return response(context, 'No eligible calls: ' + detail +
+                    ' Review the installed playbook, run/pass filter, personnel and formation controls. Field-space requirements still apply; no constraints were relaxed and no draft was created.')
+
+
 def grounded_plan(message, session, context):
     """Every plan response has an editable, eligible proposal or a clear constraint."""
     calls = context['available_calls']
     if not calls:
-        return response(context, 'Plan: No installed calls meet the current situation and preferences. Adjust those constraints before drafting; no empty proposal was created.')
+        return empty_call_answer(context)
     q = normalize(message)
     opening_count = requested_count(q, r'opening(?:\s+calls)?', 3)
     counter_count = requested_count(q, r'counters?', 2)

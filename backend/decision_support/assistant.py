@@ -14,7 +14,7 @@ from .evaluation import evaluate_session
 from .gemini_assistant import contextualize, GeminiUnavailable
 from .game import advance_play
 from .plans import context_id
-from .assistant_grounding import grounded_answer, render_selection, followup_answer
+from .assistant_grounding import grounded_answer, render_selection, followup_answer, empty_call_answer
 from .playbook import PLAYBOOK, default_preferences
 from .suitability import suggest_concepts
 
@@ -255,8 +255,11 @@ def register_assistant_routes(app, store, bundle, data_dir):
                 future = _session_context({**session, "state": scenario_state, "status": scenario_status}, bundle, data_dir)
                 fit = suggest_concepts(scenario_state, context["preferences"])
                 ids = [row["call_id"] for row in fit["suggestions"]]
-                answer = render_selection({"focus": "calls" if ids else "clarify", "call_ids": ids}, future)
+                answer = render_selection({"focus": "calls", "call_ids": ids}, future) if ids else empty_call_answer(future)
                 answer["reply"] = "Hypothetical scenario only; saved game unchanged.\n\n" + answer["reply"]
+            direct_followup = True
+        if answer is None and call_request and not context['available_calls']:
+            answer = empty_call_answer(context)
             direct_followup = True
         provider, model = "coaching_rules", None
         analysis = None

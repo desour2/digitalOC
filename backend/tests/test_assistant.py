@@ -361,3 +361,15 @@ class AssistantTests(TestCase):
         self.assertIn('Why it fits:', reply)
         self.assertIn('yard distance band', reply)
         self.assertIn('not measured success rates', reply)
+
+    def test_empty_playbook_returns_actionable_guidance_without_model(self):
+        from backend.decision_support.playbook import default_preferences
+        self.session = self.client.post('/api/sessions', json={'state': self.session['state'],
+            'preferences': {**default_preferences(), 'installed_call_ids': []}}).get_json()
+        self.url = f"/api/sessions/{self.session['id']}/assistant"
+        with patch('backend.decision_support.assistant.urlopen') as model:
+            reply = self.ask(message='Which plays fit?').get_json()['reply']
+            self.assertIn('No eligible calls', reply)
+            self.assertIn('No calls are installed', reply)
+            self.assertIn('no constraints were relaxed', reply)
+            model.assert_not_called()
