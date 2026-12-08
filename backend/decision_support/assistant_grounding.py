@@ -240,6 +240,11 @@ def render_selection(selection, context):
 def followup_answer(message, context, scenario_state=None, scenario_status=None):
     """Answer narrow follow-ups without model prose or unrelated call suggestions."""
     q = normalize(message)
+    if re.fullmatch(r"(?:what about |why |and |explain )?(?:that|the other|this)(?: option| one| choice| play)?[?.! ]*", q):
+        return dict(reply='Clarification needed: Name the play or choice you mean, such as a field goal, punt, or going for it. I will not infer which option you selected.', plan=None)
+    if re.fullmatch(r"(?:what about|and|how about) (?:kicking|a field goal|the field goal)[?.! ]*", q):
+        message = 'Why kick instead of going for it?'
+        q = normalize(message)
     if re.search(r'\b(gain|gains|gained|gaining|lose|lost|losing|incomplete)\b', q):
         return None
     # Let the full parser handle a newly specified score scenario.

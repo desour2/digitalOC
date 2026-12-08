@@ -318,3 +318,13 @@ class AssistantTests(TestCase):
                 gemini.assert_not_called()
                 ollama.assert_not_called()
         self.assertEqual(self.client.get(f"/api/sessions/{self.session['id']}").get_json(), self.session)
+
+    def test_ambiguous_options_clarify_and_kicking_uses_scenario(self):
+        scenario = self.ask(message='If we gain 12 yards?').get_json()['scenario']
+        with patch('backend.decision_support.assistant.urlopen') as model:
+            for question in ['What about that option?', 'Why that one?', 'And the other choice?']:
+                reply = self.ask(message=question, scenario=scenario).get_json()['reply']
+                self.assertIn('Name the play or choice', reply)
+            reply = self.ask(message='What about kicking?', scenario=scenario).get_json()['reply']
+            self.assertIn('fourth and 3 at Opponent 8', reply)
+            model.assert_not_called()
