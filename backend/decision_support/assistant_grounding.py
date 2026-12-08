@@ -253,6 +253,11 @@ def followup_answer(message, context, scenario_state=None, scenario_status=None)
     if re.search(r'\b(hypothetically|suppose|what if|if we were|imagine)\b', q) and re.search(r'\b(down|trailing)\b', q):
         return None
     state = scenario_state or context['state']
+    status = scenario_status or context['status']
+    if status != 'active' and re.search(r'\b(score|plays?|calls?|punt|kick|kicking|field goal|go for it|next snap)\b', q):
+        return dict(reply=(f"The {'hypothetical' if scenario_state else 'saved'} period or possession has ended. "
+                           f"The score is {state['posteam']} {state['offense_score']} – {state['defteam']} {state['defense_score']}. "
+                           'No extra point, two-point try, return, or next possession is assumed. Set the next possession in game controls before choosing another offensive call. The saved game remains unchanged.'), plan=None)
     unchanged = ' This is hypothetical; the saved game remains unchanged.'
     if 'field goal' in q and re.search(r'\b(good|successful|made|make|makes)\b', q) and re.search(r'score|lead|ahead|tie', q):
         if scenario_status and scenario_status != 'active':

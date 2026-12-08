@@ -339,3 +339,18 @@ class AssistantTests(TestCase):
             replaced = self.ask(message='If we gain five yards instead?', scenario=scenario).get_json()
             self.assertIn('fourth and 10 at Opponent 15', replaced['reply'])
             model.assert_not_called()
+
+    def test_terminal_scenario_score_and_calls_do_not_resume_possession(self):
+        with patch('backend.decision_support.assistant.urlopen') as model:
+            scenario = self.ask(message='If we gain 20 yards?').get_json()['scenario']
+            for question in ['What is the score now?', 'Which plays fit that situation?', 'Can we punt next?']:
+                reply = self.ask(message=question, scenario=scenario).get_json()['reply']
+                self.assertIn('possession has ended', reply)
+                self.assertIn('KC 13 – BUF 7', reply)
+                self.assertIn('No extra point', reply)
+                self.assertNotIn('Call options:', reply)
+            turnover = {**scenario, 'outcome': {'kind': 'turnover', 'yards': 0, 'elapsed_seconds': 0}}
+            reply = self.ask(message='Which play next?', scenario=turnover).get_json()['reply']
+            self.assertIn('KC 7 – BUF 7', reply)
+            self.assertIn('possession has ended', reply)
+            model.assert_not_called()
