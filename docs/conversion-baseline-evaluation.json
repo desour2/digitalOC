@@ -1,0 +1,283 @@
+{
+  "schema": "fourth-down-baseline-1",
+  "task": "conversion",
+  "features": [
+    "ydstogo",
+    "yardline_100"
+  ],
+  "training_n": 2231,
+  "training_success_rate": 0.5329448677722994,
+  "training_seasons": [
+    2020,
+    2021,
+    2022
+  ],
+  "validation_seasons": [
+    2023
+  ],
+  "test_seasons": [
+    2024
+  ],
+  "evaluation": {
+    "validation": {
+      "n": 818,
+      "successes": 425,
+      "brier": 0.21642958880912277,
+      "baseline_brier": 0.24979656752926582,
+      "log_loss": 0.6201192902453474,
+      "baseline_log_loss": 0.6927413014463297,
+      "ece": 0.038982394871835656,
+      "reliability": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "n": 14,
+          "mean_prediction": 0.05549222085099346,
+          "observed": 0.0
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "n": 29,
+          "mean_prediction": 0.1448561499159043,
+          "observed": 0.06896551724137931
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "n": 38,
+          "mean_prediction": 0.25081073669325993,
+          "observed": 0.15789473684210525
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "n": 66,
+          "mean_prediction": 0.3597468353866844,
+          "observed": 0.2727272727272727
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "n": 88,
+          "mean_prediction": 0.45772896909202193,
+          "observed": 0.42045454545454547
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "n": 248,
+          "mean_prediction": 0.5601730924646325,
+          "observed": 0.5483870967741935
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "n": 330,
+          "mean_prediction": 0.6427315406698316,
+          "observed": 0.6787878787878788
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "n": 5,
+          "mean_prediction": 0.7068225291077993,
+          "observed": 0.4
+        }
+      ]
+    },
+    "test": {
+      "n": 803,
+      "successes": 460,
+      "brier": 0.22292285592273628,
+      "baseline_brier": 0.24628517809913572,
+      "log_loss": 0.6360464220693608,
+      "baseline_log_loss": 0.6857083329988767,
+      "ece": 0.046703183994635605,
+      "reliability": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "n": 7,
+          "mean_prediction": 0.052037795831825516,
+          "observed": 0.0
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "n": 21,
+          "mean_prediction": 0.1580658587738301,
+          "observed": 0.14285714285714285
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "n": 33,
+          "mean_prediction": 0.2650827156777003,
+          "observed": 0.3939393939393939
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "n": 50,
+          "mean_prediction": 0.3498859943281321,
+          "observed": 0.26
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "n": 88,
+          "mean_prediction": 0.4603125829922224,
+          "observed": 0.4431818181818182
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "n": 277,
+          "mean_prediction": 0.559461812014617,
+          "observed": 0.5956678700361011
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "n": 324,
+          "mean_prediction": 0.6430397109147842,
+          "observed": 0.691358024691358
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "n": 3,
+          "mean_prediction": 0.7064266650999675,
+          "observed": 1.0
+        }
+      ]
+    }
+  },
+  "experimental_display_allowed": true,
+  "ranges": {
+    "ydstogo": [
+      1.0,
+      32.0
+    ],
+    "yardline_100": [
+      1.0,
+      97.0
+    ]
+  },
+  "source_audit": {
+    "schema": "fourth-down-observations-1",
+    "input_rows": 246218,
+    "duplicate_rows_removed": 0,
+    "unique_rows": 246218,
+    "field_goal": {
+      "candidates": 5469,
+      "excluded": 81,
+      "retained": 5388,
+      "seasons": {
+        "2020": {
+          "rows": 1007,
+          "successes": 852
+        },
+        "2021": {
+          "rows": 1053,
+          "successes": 900
+        },
+        "2022": {
+          "rows": 1085,
+          "successes": 930
+        },
+        "2023": {
+          "rows": 1092,
+          "successes": 938
+        },
+        "2024": {
+          "rows": 1151,
+          "successes": 971
+        }
+      }
+    },
+    "conversion": {
+      "candidates": 3932,
+      "excluded": 80,
+      "retained": 3852,
+      "seasons": {
+        "2020": {
+          "rows": 675,
+          "successes": 372
+        },
+        "2021": {
+          "rows": 799,
+          "successes": 425
+        },
+        "2022": {
+          "rows": 757,
+          "successes": 392
+        },
+        "2023": {
+          "rows": 818,
+          "successes": 425
+        },
+        "2024": {
+          "rows": 803,
+          "successes": 460
+        }
+      }
+    },
+    "sources": [
+      {
+        "file": "pbp_2020_0.csv",
+        "sha256": "90f7f8532b65889be57bcc6d9c5f1e0527fdcac7c5c1ffed4e5124cbe2faed7d",
+        "rows": 24000
+      },
+      {
+        "file": "pbp_2020_1.csv",
+        "sha256": "1f50d13598150542ec80bea15f8d098905dd6d273ad0380d16f0ab239071c1ca",
+        "rows": 23705
+      },
+      {
+        "file": "pbp_2021_0.csv",
+        "sha256": "02444af4ae5180e7d6d664fae1019bd2cb844aab02404f851168425a807262b1",
+        "rows": 24999
+      },
+      {
+        "file": "pbp_2021_1.csv",
+        "sha256": "51cd70316cf08dcccbdd49cff5c1cfb8ec0efc9712fe719bb8dd7a5b925a0287",
+        "rows": 24923
+      },
+      {
+        "file": "pbp_2022_0.csv",
+        "sha256": "020ab9ac5088e46da66a7fc36e501fe7080762859b2b69e0777287c9918b441d",
+        "rows": 25034
+      },
+      {
+        "file": "pbp_2022_1.csv",
+        "sha256": "9729a7677950856e2f4cf9654343ee61b926f0adc5e564751cc41de630d5c79e",
+        "rows": 24400
+      },
+      {
+        "file": "pbp_2023_0.csv",
+        "sha256": "87c9e3672130635a43f719552c9de9ac09e2bda2ddfc5274208f3366b8580140",
+        "rows": 24999
+      },
+      {
+        "file": "pbp_2023_1.csv",
+        "sha256": "1ab9a520a5b3e80fcf9592eb775153f6da8dae0346786974d2850b7607048eb7",
+        "rows": 24666
+      },
+      {
+        "file": "pbp_2024_0.csv",
+        "sha256": "8367b401221358fd56440a2166658e28e949595c89474e47e2a1e97118998479",
+        "rows": 24999
+      },
+      {
+        "file": "pbp_2024_1.csv",
+        "sha256": "362851dabdb7fe0611533369381c82972ccc0aa9fe97aaba399d7ff703383bdf",
+        "rows": 24493
+      }
+    ],
+    "source_note": "Local nflverse-format files; hashes identify inputs, not independent upstream certification."
+  },
+  "limitations": "Historical attempted actions only; selection bias remains. No kicker, weather, team, play-design, defense, clock, score or win-probability adjustment. Not a recommendation to kick or go for it. Validated retrospectively through 2024, not for the current season.",
+  "model_id": "conversion-36dfd15fd94d"
+}

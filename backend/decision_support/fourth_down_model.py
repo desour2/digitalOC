@@ -12,7 +12,8 @@ from sklearn.preprocessing import StandardScaler
 from .fourth_down_data import load_sources
 
 SCHEMA = 'fourth-down-baseline-1'
-FEATURES = {'field_goal': ['kick_distance']}
+FEATURES = {'field_goal': ['kick_distance'], 'conversion': ['ydstogo', 'yardline_100']}
+SUPPORT_WINDOWS = {'field_goal': {'kick_distance': 5}, 'conversion': {'ydstogo': 1, 'yardline_100': 10}}
 LIMITATIONS = ('Historical attempted actions only; selection bias remains. No kicker, weather, team, '
                'play-design, defense, clock, score or win-probability adjustment. Not a recommendation '
                'to kick or go for it. Validated retrospectively through 2024, not for the current season.')
@@ -85,7 +86,8 @@ def estimate(artifact, inputs):
     if any(not artifact['ranges'][key][0] <= inputs[key] <= artifact['ranges'][key][1] for key in features):
         return dict(status='unavailable', reason='Inputs are outside historical training ranges.')
     # Local empirical support is not a confidence interval for the fitted model.
-    neighbors = [row for row in artifact['support'] if all(abs(row['inputs'][key] - inputs[key]) <= 5 for key in features)]
+    windows = SUPPORT_WINDOWS[artifact['task']]
+    neighbors = [row for row in artifact['support'] if all(abs(row['inputs'][key] - inputs[key]) <= windows[key] for key in features)]
     n = sum(row['n'] for row in neighbors)
     if n < 50:
         return dict(status='unavailable', reason='Fewer than 50 nearby historical training attempts.')
@@ -97,7 +99,7 @@ def estimate(artifact, inputs):
     return dict(status='experimental', probability=1/(1+math.exp(-max(-35, min(35, score)))),
                 model_id=artifact['model_id'], task=artifact['task'], inputs=inputs,
                 support_n=n, observed_rate=observed, observed_rate_interval=[center-width, center+width],
-                support_window={key: 5 for key in features},
+                support_window=windows,
                 training_seasons=artifact['training_seasons'], test_seasons=artifact['test_seasons'],
                 limitations=artifact['limitations'])
 

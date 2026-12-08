@@ -16,7 +16,7 @@ Deduplicate by game and play ID and fail on conflicting retained fields. Reject 
 - Compare Brier score and log loss with a constant training-set success-rate baseline. Report equal-width reliability bins and expected calibration error (ECE).
 - Require at least 1,000 training observations and 200 observations in each evaluation season, both outcome classes in every split, lower Brier score than the constant baseline in both evaluation splits, and ECE at most 0.08 in both splits.
 - Report input ranges, split sample sizes, source hashes, target definition and limitations. Passing these gates only permits experimental retrospective display, not a claim of current-season or team-specific validation.
-- At inference require inputs inside training ranges and at least 50 nearby training examples. Show that count and their observed rate with a Wilson interval; that interval describes the local observed rate, not uncertainty of the fitted prediction.
+- At inference require inputs inside training ranges and at least 50 nearby training examples (kick distance within 5 yards; conversion distance within 1 yard and field position within 10 yards). Show that count and their observed rate with a Wilson interval; that interval describes the local observed rate, not uncertainty of the fitted prediction.
 - Never substitute made-field-goal probability for conversion probability or rank these actions solely by their probabilities. Punt value, ensuing possessions, clock, score and win probability remain unmodeled.
 
 ## Availability and reproducibility

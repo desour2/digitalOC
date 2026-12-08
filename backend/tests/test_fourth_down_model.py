@@ -45,3 +45,14 @@ class FourthDownModelTests(unittest.TestCase):
         self.assertEqual(first['intercept'], second['intercept'])
         self.assertEqual(first['training_n'], 1200)
         self.assertNotEqual(first['evaluation']['test'], second['evaluation']['test'])
+
+    def test_conversion_requires_distance_and_field_support(self):
+        artifact = {**self.artifact(), 'task': 'conversion', 'features': ['ydstogo', 'yardline_100'],
+                    'coefficients': [-.2, .001], 'intercept': 1,
+                    'ranges': {'ydstogo': [1, 20], 'yardline_100': [1, 99]},
+                    'support': [{'inputs': {'ydstogo': 3, 'yardline_100': 20}, 'n': 70, 'successes': 35}]}
+        result = estimate(artifact, {'ydstogo': 3, 'yardline_100': 25})
+        self.assertEqual(result['status'], 'experimental')
+        self.assertEqual(result['support_window'], {'ydstogo': 1, 'yardline_100': 10})
+        self.assertEqual(estimate(artifact, {'ydstogo': 10, 'yardline_100': 25})['status'], 'unavailable')
+        self.assertEqual(estimate(artifact, {'ydstogo': 3})['status'], 'unavailable')
