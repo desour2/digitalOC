@@ -159,3 +159,36 @@ test('retains hypothetical context for follow-ups but drops it after a saved rev
     await waitFor(() => expect(assistant).toHaveBeenCalledTimes(3));
     expect(assistant.mock.calls[2][2]).toBeNull();
 });
+
+test('keeps the answer visible and repeated context expandable without changing follow-up history', async () => {
+    const reply = 'Hypothetical scenario only; saved game unchanged.\n\nSituation: KC leads by 14. Third and five at Opponent 25.\n\nCall options: Mesh sit.\n\nCaution: No named-call success probability is available.\n\nAdjustment: Clock held constant.';
+    const assistant = jest.fn().mockResolvedValue({reply, plan: null, session_revision: 3,
+        situation_brief: {score: 'KC 21 – BUF 7', down_distance: 'Down 2 · 10 yards to go', field_position: 'Opponent 30'},
+        discussion_scenario: {situation: {down_distance: 'Down 3 · 5 yards to go', field_position: 'Opponent 25'}}});
+    render(<CoachesNotes {...props} session={{...session, revision: 3}} onAssistant={assistant}/>);
+    fireEvent.change(screen.getByLabelText('Message the session assistant'), {target: {value: 'Which plays fit that situation?'}});
+    fireEvent.click(screen.getByText('Send message'));
+    const toggle = await screen.findByText('Full response');
+    const details = toggle.closest('details');
+    expect(details).not.toHaveAttribute('open');
+    expect(screen.getByText(/Situation: KC leads/).closest('details')).toBe(details);
+    for (const text of ['Call options: Mesh sit.', 'Caution: No named-call success probability is available.', 'Adjustment: Clock held constant.']) {
+        expect(screen.getAllByText(text).some(element => !element.closest('details'))).toBe(true);
+    }
+    expect(screen.getByText('Saved situation at response')).toBeVisible();
+    expect(screen.getByText('Hypothetical · saved game unchanged')).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Message the session assistant'), {target: {value: 'Why?'}});
+    fireEvent.click(screen.getByText('Send message'));
+    await waitFor(() => expect(assistant).toHaveBeenCalledTimes(2));
+    expect(assistant.mock.calls[1][1][1]).toEqual({role: 'assistant', content: reply});
+});
+
+test('preserves situation text when a context card is unavailable and preserves user wording', async () => {
+    const assistant = jest.fn().mockResolvedValue({reply: 'Situation: There is no context card.\n\nPlease clarify.', plan: null, session_revision: 3});
+    render(<CoachesNotes {...props} session={{...session, revision: 3}} onAssistant={assistant}/>);
+    fireEvent.change(screen.getByLabelText('Message the session assistant'), {target: {value: 'Situation: Explain this game.'}});
+    fireEvent.click(screen.getByText('Send message'));
+    expect(await screen.findByText('Situation: There is no context card.')).toBeVisible();
+    expect(screen.getByText('Situation: Explain this game.')).toBeVisible();
+    expect(screen.queryByText('Full response')).not.toBeInTheDocument();
+});

@@ -3,6 +3,23 @@ import './coachesNotes.css';
 
 const sameFields = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(key => JSON.stringify(a[key]) === JSON.stringify(b[key]));
 
+function ResponseText({entry}) {
+    const paragraphs = entry.content.split(/\n\s*\n/);
+    // Keep the original text in conversation history and available for review.
+    // Only remove known backend context paragraphs when their cards are present.
+    const visible = paragraphs.filter(paragraph => !(entry.role === 'assistant' && (
+        (entry.situation && paragraph.startsWith('Situation: ')) ||
+        (entry.discussion && paragraph === 'Hypothetical scenario only; saved game unchanged.')
+    )));
+    const compact = visible.length > 0 && visible.length < paragraphs.length;
+    return <>
+        {(compact ? visible : paragraphs).map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+        {compact && <details className="oc-plan-evidence"><summary>Full response</summary>
+            {paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+        </details>}
+    </>;
+}
+
 function SituationSummary({state, preferences}) {
     const seconds = state.quarter_seconds_remaining;
     const clock = Number.isFinite(seconds) ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : '—';
@@ -106,7 +123,7 @@ export default function CoachesNotes({session, calls, busy, onGenerate, onSave, 
                     {entry.discussion && <div className="oc-response-context"><strong>Hypothetical · saved game unchanged</strong><span>{entry.discussion.situation.down_distance} · {entry.discussion.situation.field_position} · {entry.discussion.situation.clock}</span></div>}
                     {entry.analysis && <section className="oc-gemini-analysis"><strong>Gemini analysis · review against the saved facts</strong>{entry.analysis.split(/\n\s*\n/).map((paragraph, i) => <p key={i}>{paragraph}</p>)}</section>}
                     {entry.coverageContext && <details className="oc-plan-evidence"><summary>Coverage evidence · historical versus observed</summary><p>{entry.coverageContext}</p></details>}
-                    {entry.content.split(/\n\s*\n/).map((paragraph, i) => <p key={i}>{paragraph}</p>)}</article>)}
+                    <ResponseText entry={entry}/></article>)}
                 {assistantBusy && <p className="oc-inline-help" role="status">Preparing guidance for the saved situation…</p>}
             </div>
             <form onSubmit={sendMessage}>
