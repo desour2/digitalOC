@@ -1,0 +1,113 @@
+{
+  "schema": "fourth-down-observations-1",
+  "input_rows": 246218,
+  "duplicate_rows_removed": 0,
+  "unique_rows": 246218,
+  "field_goal": {
+    "candidates": 5469,
+    "excluded": 81,
+    "retained": 5388,
+    "seasons": {
+      "2020": {
+        "rows": 1007,
+        "successes": 852
+      },
+      "2021": {
+        "rows": 1053,
+        "successes": 900
+      },
+      "2022": {
+        "rows": 1085,
+        "successes": 930
+      },
+      "2023": {
+        "rows": 1092,
+        "successes": 938
+      },
+      "2024": {
+        "rows": 1151,
+        "successes": 971
+      }
+    }
+  },
+  "conversion": {
+    "candidates": 3932,
+    "excluded": 80,
+    "retained": 3852,
+    "seasons": {
+      "2020": {
+        "rows": 675,
+        "successes": 372
+      },
+      "2021": {
+        "rows": 799,
+        "successes": 425
+      },
+      "2022": {
+        "rows": 757,
+        "successes": 392
+      },
+      "2023": {
+        "rows": 818,
+        "successes": 425
+      },
+      "2024": {
+        "rows": 803,
+        "successes": 460
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "pbp_2020_0.csv",
+      "sha256": "90f7f8532b65889be57bcc6d9c5f1e0527fdcac7c5c1ffed4e5124cbe2faed7d",
+      "rows": 24000
+    },
+    {
+      "file": "pbp_2020_1.csv",
+      "sha256": "1f50d13598150542ec80bea15f8d098905dd6d273ad0380d16f0ab239071c1ca",
+      "rows": 23705
+    },
+    {
+      "file": "pbp_2021_0.csv",
+      "sha256": "02444af4ae5180e7d6d664fae1019bd2cb844aab02404f851168425a807262b1",
+      "rows": 24999
+    },
+    {
+      "file": "pbp_2021_1.csv",
+      "sha256": "51cd70316cf08dcccbdd49cff5c1cfb8ec0efc9712fe719bb8dd7a5b925a0287",
+      "rows": 24923
+    },
+    {
+      "file": "pbp_2022_0.csv",
+      "sha256": "020ab9ac5088e46da66a7fc36e501fe7080762859b2b69e0777287c9918b441d",
+      "rows": 25034
+    },
+    {
+      "file": "pbp_2022_1.csv",
+      "sha256": "9729a7677950856e2f4cf9654343ee61b926f0adc5e564751cc41de630d5c79e",
+      "rows": 24400
+    },
+    {
+      "file": "pbp_2023_0.csv",
+      "sha256": "87c9e3672130635a43f719552c9de9ac09e2bda2ddfc5274208f3366b8580140",
+      "rows": 24999
+    },
+    {
+      "file": "pbp_2023_1.csv",
+      "sha256": "1ab9a520a5b3e80fcf9592eb775153f6da8dae0346786974d2850b7607048eb7",
+      "rows": 24666
+    },
+    {
+      "file": "pbp_2024_0.csv",
+      "sha256": "8367b401221358fd56440a2166658e28e949595c89474e47e2a1e97118998479",
+      "rows": 24999
+    },
+    {
+      "file": "pbp_2024_1.csv",
+      "sha256": "362851dabdb7fe0611533369381c82972ccc0aa9fe97aaba399d7ff703383bdf",
+      "rows": 24493
+    }
+  ],
+  "source_note": "Local nflverse-format files; hashes identify inputs, not independent upstream certification."
+}
