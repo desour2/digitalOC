@@ -113,6 +113,9 @@ export default function CoachesNotes({session, calls, busy, onGenerate, onSave, 
         <div className="oc-panel-heading"><h2>Coaches Notes assistant</h2><span className="oc-tiny-badge">GROUNDED COACHING</span></div>
         <p>Ask about this session or describe a game plan. Game facts and calculations come from the saved situation. The configured assistant helps contextualize playbook options; plans use coaching rules. Gemini mode sends saved game context and this conversation to Google. Plan proposals stay local to this review until you save them.</p>
         <SituationSummary state={session.state} preferences={session.preferences}/>
+        {scenario && <div className="oc-button-row"><button type="button" className="oc-secondary" disabled={busy || assistantBusy}
+            onClick={() => {setScenario(null); setConversation([]); setAssistantError('');}}>Reset hypothetical and conversation</button>
+            <span className="oc-inline-help">Returns chat to the saved game. Saved notes and game inputs stay unchanged.</span></div>}
         <section className="oc-assistant-chat" aria-label="Session conversation">
             <div className="oc-plan-section-heading"><h3>Talk through the next decision</h3><span>Session conversation</span></div>
             <div className="oc-assistant-messages" aria-live="polite">

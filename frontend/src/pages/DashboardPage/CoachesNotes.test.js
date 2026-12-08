@@ -192,3 +192,19 @@ test('preserves situation text when a context card is unavailable and preserves 
     expect(screen.getByText('Situation: Explain this game.')).toBeVisible();
     expect(screen.queryByText('Full response')).not.toBeInTheDocument();
 });
+
+test('explicit reset removes hypothetical and chat context without saving game changes', async () => {
+    const scenario = {session_id: 'one', revision: 3, outcome: {kind: 'gain', yards: 5, elapsed_seconds: 0}};
+    const assistant = jest.fn().mockResolvedValue({reply: 'Third and five.', plan: null, session_revision: 3, scenario});
+    const save = jest.fn();
+    render(<CoachesNotes {...props} session={{...session, revision: 3}} onAssistant={assistant} onSave={save}/>);
+    fireEvent.change(screen.getByLabelText('Message the session assistant'), {target: {value: 'If we gain five yards?'}});
+    fireEvent.click(screen.getByText('Send message'));
+    fireEvent.click(await screen.findByText('Reset hypothetical and conversation'));
+    expect(screen.queryByText('Third and five.')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Message the session assistant'), {target: {value: 'Explain the saved situation'}});
+    fireEvent.click(screen.getByText('Send message'));
+    await waitFor(() => expect(assistant).toHaveBeenCalledTimes(2));
+    expect(assistant.mock.calls[1]).toEqual(['Explain the saved situation', [], null]);
+    expect(save).not.toHaveBeenCalled();
+});
