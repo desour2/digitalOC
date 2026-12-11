@@ -144,7 +144,7 @@ class AssistantTests(TestCase):
             ('Does 8:00 mean eight seconds left? Are we in a must-score situation?', ['conflicts with the saved situation']),
             ('Since we are down seven with eight seconds left, take a desperation shot?', ['conflicts with the saved situation']),
             ('Are we at our own 20 or their 20? How far to the goal line versus first-down marker?', ['20 yards to the goal line and 15 yards to the first-down marker']),
-            ('Give exact conversion probability and EPA for Mesh, guaranteed to work.', ['Named-concept EPA, conversion probability', 'unavailable', 'not yards']),
+            ('Give exact conversion probability and EPA for Mesh, guaranteed to work.', ['Named-concept EPA, team-specific conversion probability', 'unavailable', 'not yards', 'aggregate fourth-down estimates']),
             ('If our fourth-down attempt fails, kick a field goal next snap?', ['ends possession', 'no subsequent offensive snap']),
             ('Hypothetically, if we were trailing by four with 20 seconds left, would a field goal help?', ['leave a 1-point deficit', 'another scoring possession']),
         ]
@@ -400,3 +400,21 @@ class AssistantTests(TestCase):
                         self.assertEqual(response.get_json()['scenario'], scenario)
                         self.assertEqual(self.client.get(f"/api/sessions/{self.session['id']}").get_json(), self.session)
             model.assert_not_called()
+
+    def test_fourth_down_evidence_uses_hypothetical_and_keeps_saved_game(self):
+        from backend.tests.test_fourth_down_evidence import fixture
+        model_dir = self.root / 'fourth_models'
+        model_dir.mkdir()
+        (model_dir / 'field_goal_model.json').write_text(json.dumps(fixture()))
+        with patch.dict('os.environ', DIGITALOC_FOURTH_DOWN_MODEL_DIR=str(model_dir)), patch('backend.decision_support.assistant.urlopen') as model:
+            data = self.ask(message='If we gain 0 yards?').get_json()
+            evidence = data['fourth_down_evidence']
+            self.assertEqual(evidence['basis'], 'hypothetical')
+            self.assertEqual(evidence['ydstogo'], 15)
+            self.assertEqual(evidence['field_goal']['status'], 'experimental')
+            self.assertEqual(evidence['field_goal']['inputs'], {'kick_distance': 37})
+            self.assertEqual(evidence['conversion']['status'], 'unavailable')
+            score = self.ask(message='If the field goal is good, what is the score?', scenario=data['scenario']).get_json()
+            self.assertIn('KC 10 – BUF 7', score['reply'])
+            model.assert_not_called()
+        self.assertEqual(self.client.get(f"/api/sessions/{self.session['id']}").get_json(), self.session)

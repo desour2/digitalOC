@@ -71,6 +71,7 @@ def contextualize(context, message, history, grounded):
         'Current saved facts and backend_grounded_answer take precedence over earlier chat. Clearly separate '
         'hypotheticals, coach observations and historical data. Do not invent player facts, coverage, statistics, '
         'conversion probabilities or concept EPA. Run/pass EPA does not rank named concepts or kicking choices. '
+        'Historical fourth_down_evidence is displayed separately. Do not restate its probabilities, claim current-season validation, or rank actions from them. '
         'A field goal is never guaranteed: say a chance at three points, or three points IF the kick is good. '
         'Never describe points, a kick, or a conversion as guaranteed, automatic or risk-free. '
         'Do not repeat unsupported premises as saved facts. Ask for clarification when necessary. '

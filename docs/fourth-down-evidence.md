@@ -22,3 +22,19 @@ Deduplicate by game and play ID and fail on conflicting retained fields. Reject 
 ## Availability and reproducibility
 
 Generated datasets and model artifacts belong under ignored `backend/models/decision_support/`. Commit code, tests and aggregate evaluation reports, not large datasets or pickled models. Missing, failed, unsupported, stale-schema or non-finite artifacts must return unavailable. No external download or training should run during an assistant request. Historical seasons and omitted factors must accompany every displayed estimate. No verified concept labels are required for these aggregate baselines; concept-level estimates remain a separate task.
+
+## Reproducing and displaying the baselines
+
+From the repository root, with backend dependencies installed:
+
+```bash
+python3 -m backend.decision_support.fourth_down_data
+python3 -m backend.decision_support.fourth_down_model --task field_goal
+python3 -m backend.decision_support.fourth_down_model --task conversion
+```
+
+Artifacts remain local under `backend/models/decision_support/fourth_down/`. Deployments must explicitly generate or supply those validated JSON artifacts; a Git push alone does not install them. `DIGITALOC_FOURTH_DOWN_MODEL_DIR` can select another local artifact directory. No API key is required for offline training or historical estimates. Restart the backend after updating code; artifact files are read at request time.
+
+The assistant attaches evidence only for an active fourth-down saved or retained hypothetical situation. The frontend displays estimates separately from Gemini prose and preserves the response snapshot. Kick distance assumes field position plus 17 yards and must be checked against actual placement; estimates do not adjust for weather, kicker or team. Missing files, failed gates, invalid artifact integrity, unsupported inputs and sparse nearby samples produce an unavailable explanation. The local observed-rate interval is not a model confidence interval.
+
+The committed evaluation JSON reports contain the fixed splits, source hashes, reliability bins and metrics. Both initial baselines passed the predeclared gates; their latest test season is 2024. New seasons require another documented evaluation before claiming current-season performance. No automatic recommendation, expected-value comparison or punt model is enabled.

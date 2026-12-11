@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import './coachesNotes.css';
+import FourthDownEvidence from './FourthDownEvidence';
 
 const sameFields = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(key => JSON.stringify(a[key]) === JSON.stringify(b[key]));
 
@@ -77,7 +78,7 @@ export default function CoachesNotes({session, calls, busy, onGenerate, onSave, 
                 throw new Error('The game session changed while the assistant was responding. Refresh and try again.');
             }
             setScenario(result.scenario || null);
-            setConversation([...conversation.slice(-12), {role: 'user', content: text}, {role: 'assistant', content: result.reply, situation: result.situation_brief, provider: result.provider, model: result.model, configuredProvider: result.configured_provider, analysis: result.analysis, providerWarning: result.provider_warning, coverageContext: result.coverage_context, discussion: result.discussion_scenario}]);
+            setConversation([...conversation.slice(-12), {role: 'user', content: text}, {role: 'assistant', content: result.reply, situation: result.situation_brief, provider: result.provider, model: result.model, configuredProvider: result.configured_provider, analysis: result.analysis, providerWarning: result.provider_warning, coverageContext: result.coverage_context, discussion: result.discussion_scenario, fourthDownEvidence: result.fourth_down_evidence}]);
             if (result.plan) {
                 if (draft) {
                     setAssistantError('The assistant created another proposal, but it was not applied because your current edits are unsaved. Save or discard them before asking for another plan.');
@@ -128,7 +129,7 @@ export default function CoachesNotes({session, calls, busy, onGenerate, onSave, 
                     {entry.discussion && <div className="oc-response-context"><strong>Hypothetical · saved game unchanged</strong><span>{entry.discussion.situation.down_distance} · {entry.discussion.situation.field_position} · {entry.discussion.situation.clock}</span></div>}
                     {entry.analysis && <section className="oc-gemini-analysis"><strong>Gemini analysis · review against the saved facts</strong>{entry.analysis.split(/\n\s*\n/).map((paragraph, i) => <p key={i}>{paragraph}</p>)}</section>}
                     {entry.coverageContext && <details className="oc-plan-evidence"><summary>Coverage evidence · historical versus observed</summary><p>{entry.coverageContext}</p></details>}
-                    <ResponseText entry={entry}/></article>)}
+                    <ResponseText entry={entry}/><FourthDownEvidence evidence={entry.fourthDownEvidence}/></article>)}
                 {assistantBusy && <p className="oc-inline-help" role="status">Preparing guidance for the saved situation…</p>}
             </div>
             <form onSubmit={sendMessage}>

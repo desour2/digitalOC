@@ -97,7 +97,7 @@ def grounded_plan(message, session, context):
 def evidence_text(context):
     evaluation = context['evaluation']
     comparison = evaluation.get('comparison')
-    text = ('Evidence: Named-concept EPA, conversion probability, kicking probability and guaranteed outcomes are unavailable. '
+    text = ('Evidence: Named-concept EPA, team-specific conversion probability, team-specific kicking probability and guaranteed outcomes are unavailable. Any experimental aggregate fourth-down estimates are shown separately with their historical scope. '
             'EPA is measured in expected points, not yards. Historical call frequency is not conversion probability. ')
     if comparison:
         text += 'Current-situation run/pass estimates only: '
@@ -297,5 +297,5 @@ def followup_answer(message, context, scenario_state=None, scenario_status=None)
                    'A successful field goal adds three points; a failed fourth-down conversion ends possession. ')
     if state['offense_score'] == state['defense_score']:
         explanation += f"A successful field goal would put {state['posteam']} ahead {state['offense_score']+3}–{state['defense_score']}. "
-    explanation += 'Choosing between them requires conversion and kicking evidence we do not currently have, along with the score, remaining time and coach’s objective.'
+    explanation += 'Choosing between them requires team-specific conversion and kicking evidence, along with the score, remaining time and coach’s objective. Aggregate historical estimates alone do not establish the best choice.'
     return dict(reply=lead + explanation + unchanged, plan=None)

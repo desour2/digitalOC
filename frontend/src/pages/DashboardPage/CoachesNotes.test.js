@@ -218,3 +218,17 @@ test('direct rules guidance is distinguished from provider failure', async () =>
     expect(await screen.findByText(/no language-model response was needed/)).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
+
+test('assistant response renders its fourth-down evidence snapshot', async () => {
+    const assistant = jest.fn().mockResolvedValue({reply: 'Compare the tradeoffs.', plan: null, session_revision: 3,
+        fourth_down_evidence: {basis: 'hypothetical', ydstogo: 3, yardline_100: 8,
+            kick_distance_assumption: 'Confirm actual kick distance.',
+            field_goal: {status: 'unavailable', reason: 'No validated artifact.'},
+            conversion: {status: 'unavailable', reason: 'Not enough nearby attempts.'},
+            interpretation: 'Historical estimates do not rank actions.'}});
+    render(<CoachesNotes {...props} session={{...session, revision: 3}} onAssistant={assistant}/>);
+    fireEvent.change(screen.getByLabelText('Message the session assistant'), {target: {value: 'What about kicking?'}});
+    fireEvent.click(screen.getByText('Send message'));
+    expect(await screen.findByRole('region', {name: 'Historical fourth-down estimates'})).toHaveTextContent('Hypothetical fourth-and-3');
+    expect(screen.getByText(/No validated artifact/)).toBeVisible();
+});

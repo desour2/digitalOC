@@ -13,6 +13,7 @@ from flask import jsonify, request
 from .evaluation import evaluate_session
 from .gemini_assistant import contextualize, GeminiUnavailable
 from .game import advance_play
+from .fourth_down_evidence import fourth_down_evidence
 from .plans import context_id
 from .assistant_grounding import grounded_answer, render_selection, followup_answer, empty_call_answer
 from .playbook import PLAYBOOK, default_preferences
@@ -129,7 +130,7 @@ def _session_context(session, bundle, data_dir):
         design_note="Player alignment edits are not inputs to the run/pass outcome model.",
         saved_plan=plan_summary,
         short_of_first_down_scenarios=scenarios,
-        decision_limits="No kicking, conversion or win-probability model. Fourth down requires considering field goal, punt and going for it before choosing an offensive call. Future eligible IDs apply only to that hypothetical state.",
+        decision_limits="No decision-value or win-probability model. Historical fourth-down estimates, when supplied separately, cannot rank actions. Fourth down requires considering field goal, punt and going for it before choosing an offensive call. Future eligible IDs apply only to that hypothetical state.",
         recorded_play_count=len(session.get("plays", [])),
         recent_plays=[dict(name=play["name"], before=play["before"], outcome=play["outcome"], after=play["after"])
                       for play in session.get("plays", [])[-3:]],
@@ -261,6 +262,9 @@ def register_assistant_routes(app, store, bundle, data_dir):
         if answer is None and call_request and not context['available_calls']:
             answer = empty_call_answer(context)
             direct_followup = True
+        fourth_evidence = fourth_down_evidence(scenario_state or session['state'], scenario_status or session['status'],
+                                              data_dir, basis='hypothetical' if scenario_state is not None else 'saved')
+        context['fourth_down_evidence'] = fourth_evidence
         provider, model = "coaching_rules", None
         analysis = None
         provider_warning = None
@@ -314,6 +318,6 @@ def register_assistant_routes(app, store, bundle, data_dir):
                        session_revision=session["revision"], situation_brief=situation_brief(session),
                        provider=provider, model=model, analysis=analysis,
                        configured_provider=configured, provider_warning=provider_warning, coverage_context=coverage_note,
-                       scenario=scenario, discussion_scenario=discussion,
+                       scenario=scenario, discussion_scenario=discussion, fourth_down_evidence=fourth_evidence,
                        analysis_basis="model_authored_review_required" if analysis else None,
                        answer_basis="server_facts_and_catalog", proposal_source="coaching_rules" if answer["plan"] else None)

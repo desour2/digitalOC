@@ -52,3 +52,6 @@
     .oc-assistant-chat, .oc-plan-group {padding: 16px;}
     .oc-assistant-message.user {margin-left: 0;}
 }
+
+.oc-fourth-evidence {margin-top: 18px; border-top: 1px solid #cadacc; padding-top: 16px;}
+.oc-fourth-evidence .oc-plan-group {padding: 14px;}
